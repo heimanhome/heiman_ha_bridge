@@ -28,13 +28,6 @@
   },
   "options": {
     "step": {
-      "manage_gateway": {
-        "title": "管理 Heiman HA Bridge",
-        "description": "网关：{gateway_id}，区域：{region}。请选择操作。",
-        "data": {
-          "action": "操作"
-        }
-      },
       "gateway_details": {
         "title": "重新绑定网关",
         "description": "输入新的 API Key 以创建新的虚拟网关。",
@@ -47,6 +40,13 @@
         "description": "用 App 扫描下方二维码，然后返回此页面点击提交。网关：{gateway_id}，区域：{region}",
         "data": {
           "qr_code": "绑定二维码"
+        }
+      },
+      "init": {
+        "title": "管理 Heiman HA Bridge",
+        "description": "网关：{gateway_id}，区域：{region}。请选择操作。",
+        "data": {
+          "action": "操作"
         }
       }
     },

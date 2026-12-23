@@ -28,13 +28,6 @@
   },
   "options": {
     "step": {
-      "manage_gateway": {
-        "title": "Manage Heiman HA Bridge",
-        "description": "Gateway: {gateway_id}, Region: {region}. Choose an action.",
-        "data": {
-          "action": "Action"
-        }
-      },
       "gateway_details": {
         "title": "Rebind gateway",
         "description": "Enter a new API Key to create a new virtual gateway.",
@@ -47,6 +40,13 @@
         "description": "Scan the QR code below in the App, then return here and click Submit. Gateway: {gateway_id}, Region: {region}",
         "data": {
           "qr_code": "Binding QR code"
+        }
+      },
+      "init": {
+        "title": "Manage Heiman HA Bridge",
+        "description": "Gateway: {gateway_id}, Region: {region}. Choose an action.",
+        "data": {
+          "action": "Action"
         }
       }
     },

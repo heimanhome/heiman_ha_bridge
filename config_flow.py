@@ -28,6 +28,7 @@ from .const import (
     CONF_MQTT_BROKER,
     CONF_MQTT_PASSWORD,
     CONF_MQTT_PORT,
+    CONF_MQTT_TLS,
     CONF_MQTT_USERNAME,
     CONF_QR_CONTENT,
     DEFAULT_MQTT_BROKER,
@@ -37,6 +38,7 @@ from .const import (
     CONF_SUB_DEVICE_LIMIT,
     DEFAULT_SUB_DEVICE_LIMIT,
     DOMAIN,
+    STEP_GATEWAY_DETAILS,
     STEP_MANAGE,
     STEP_SCAN,
     STEP_USER,
@@ -161,8 +163,8 @@ class HeimanHaBridgeConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
 class HeimanHaBridgeOptionsFlow(config_entries.OptionsFlow):
     """选项流：查看网关信息、重新绑定、删除集成。"""
 
-    def __init__(self, config_entry: config_entries.ConfigEntry) -> None:
-        self.config_entry = config_entry
+    def __init__(self, config_entry: config_entries.ConfigEntry | None = None) -> None:
+        # config_entry 由新版 HA 的 OptionsFlow 基类以只读 property 注入，不在此赋值
         self._new_gateway: dict[str, Any] = {}
         self._qr_token: str = ""
         self._api_key: str = ""
@@ -187,7 +189,7 @@ class HeimanHaBridgeOptionsFlow(config_entries.OptionsFlow):
 
         options = ["rebind", "unbind"]
         return self.async_show_form(
-            step_id=STEP_MANAGE,
+            step_id="init",
             data_schema=vol.Schema({vol.Required("action", default="rebind"): vol.In(options)}),
             description_placeholders={
                 "gateway_id": self.config_entry.data.get(CONF_GATEWAY_ID, ""),
