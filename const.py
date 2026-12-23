@@ -17,6 +17,7 @@ CONF_MQTT_BROKER = "mqtt_broker"
 CONF_MQTT_PORT = "mqtt_port"
 CONF_MQTT_USERNAME = "mqtt_username"
 CONF_MQTT_PASSWORD = "mqtt_password"
+CONF_MQTT_TLS = "mqtt_tls"
 CONF_REGION = "region"
 CONF_QR_CONTENT = "qr_content"
 CONF_DEVICE_NAME = "device_name"
@@ -39,8 +40,13 @@ API_RULES_VERSION = "/api-app/ha/rules/version"
 API_RULES_BUNDLE = "/api-app/ha/rules/bundle"
 API_REPORT_LOW_CONFIDENCE = "/api-app/ha/rules/report-low-confidence"
 
-# 默认云端地址，实际部署时应按区域切换
-DEFAULT_BASE_URL = "https://api.heimanhome.com"
+# 默认云端地址（本地联调指向测试服务器，正式部署时按区域切换）
+DEFAULT_BASE_URL = "http://192.168.1.14:9900"
+
+# 默认 MQTT broker（本地联调明文 1883，正式部署为 TLS 8883）
+DEFAULT_MQTT_BROKER = "192.168.1.14"
+DEFAULT_MQTT_PORT = 1883
+DEFAULT_MQTT_TLS = False
 
 # 轮询间隔（秒）
 POLL_INTERVAL = 2

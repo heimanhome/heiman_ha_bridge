@@ -70,6 +70,7 @@ class HeimanMqttClient:
         port: int = 8883,
         username: str = "",
         password: str = "",
+        use_tls: bool = True,
         client_id: str = "",
         on_connect: Callable[[], None] | None = None,
         on_disconnect: Callable[[int, str | None], None] | None = None,
@@ -80,6 +81,7 @@ class HeimanMqttClient:
         self._port = port
         self._username = username
         self._password = password
+        self._use_tls = use_tls
         self._client_id = client_id or f"ha-gw-{gateway_id}"
         self._on_connect = on_connect
         self._on_disconnect = on_disconnect
@@ -127,7 +129,8 @@ class HeimanMqttClient:
         client.reconnect_delay_set(min_delay=1, max_delay=120)
         if self._username:
             client.username_pw_set(self._username, self._password or None)
-        client.tls_set_context(_default_ssl_context())
+        if self._use_tls:
+            client.tls_set_context(_default_ssl_context())
         client.on_connect = self._handle_connect
         client.on_disconnect = self._handle_disconnect
         client.on_message = self._handle_message

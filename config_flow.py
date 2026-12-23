@@ -30,6 +30,9 @@ from .const import (
     CONF_MQTT_PORT,
     CONF_MQTT_USERNAME,
     CONF_QR_CONTENT,
+    DEFAULT_MQTT_BROKER,
+    DEFAULT_MQTT_PORT,
+    DEFAULT_MQTT_TLS,
     CONF_REGION,
     CONF_SUB_DEVICE_LIMIT,
     DEFAULT_SUB_DEVICE_LIMIT,
@@ -38,7 +41,7 @@ from .const import (
     STEP_SCAN,
     STEP_USER,
 )
-from .region_mapping import get_region_key_for_api_key, get_region_endpoints
+from .region_mapping import get_region_key_for_api_key
 
 _HELP_URL = "https://support.heimanhome.com/faq/?type=detail&id=1"
 
@@ -61,7 +64,6 @@ def _qr_schema(qr_content: str) -> vol.Schema:
 def _extract_gateway_data(gateway: dict[str, Any], region: str) -> dict[str, Any]:
     """归一化创建网关接口返回，组装 entry data。"""
     mqtt = gateway.get("mqtt") or {}
-    endpoints = get_region_endpoints(None, region)
     return {
         CONF_GATEWAY_ID: str(gateway.get("gatewayId") or ""),
         CONF_REGION: region,
@@ -69,8 +71,9 @@ def _extract_gateway_data(gateway: dict[str, Any], region: str) -> dict[str, Any
         CONF_QR_CONTENT: str(gateway.get("qrContent") or ""),
         CONF_DEVICE_NAME: str(gateway.get("name") or "Heiman HA Bridge"),
         CONF_SUB_DEVICE_LIMIT: int(gateway.get("maxSubdevices") or DEFAULT_SUB_DEVICE_LIMIT),
-        CONF_MQTT_BROKER: str(mqtt.get("broker") or endpoints.mqtt_broker),
-        CONF_MQTT_PORT: int(mqtt.get("port") or endpoints.mqtt_port),
+        CONF_MQTT_BROKER: DEFAULT_MQTT_BROKER,
+        CONF_MQTT_PORT: DEFAULT_MQTT_PORT,
+        CONF_MQTT_TLS: DEFAULT_MQTT_TLS,
         CONF_MQTT_USERNAME: str(mqtt.get("username") or ""),
         CONF_MQTT_PASSWORD: str(mqtt.get("password") or ""),
     }
