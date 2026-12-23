@@ -5,16 +5,17 @@
 - properties_to_service_calls(domain, entity_id, data): 物模型标准属性 → HA service 调用（下行控制）
 
 设计取舍：
-- 不照搬涂鸦 pidspec 的 13 模块规则推断引擎；用「按 domain 定义标准属性」的声明式映射，
+- 采用「按 domain 定义标准属性」的声明式映射，
   覆盖常见灯/开关/窗帘/空调/风扇/加湿器/扫地机/热水器/媒体播放器/摄像头/传感器。
 - 每个 domain 内的属性名与后端 App 侧的属性约定保持一致；新增品类只需扩展两张表。
 """
 
 from __future__ import annotations
 
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
-from homeassistant.core import State
+if TYPE_CHECKING:
+    from homeassistant.core import State
 
 # 允许下行的服务域白名单（P1 能力门控）
 ALLOWED_SERVICE_DOMAINS: frozenset[str] = frozenset(

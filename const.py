@@ -35,6 +35,9 @@ API_GATEWAY_STATUS = "/api-app/ha/gateway/status"
 API_CONFIRM_GATEWAY = "/api-app/ha/gateway/confirm"
 API_SYNC_DEVICES = "/api-app/ha/devices/sync"
 API_DELETE_INTEGRATION = "/api-app/ha/integration"
+API_RULES_VERSION = "/api-app/ha/rules/version"
+API_RULES_BUNDLE = "/api-app/ha/rules/bundle"
+API_REPORT_LOW_CONFIDENCE = "/api-app/ha/rules/report-low-confidence"
 
 # 默认云端地址，实际部署时应按区域切换
 DEFAULT_BASE_URL = "https://api.heimanhome.com"
@@ -107,12 +110,16 @@ TOPIC_PROPERTY_REPORT_RESPONSE = "ha/{gateway_id}/thing/property/report_response
 TOPIC_SUBDEVICE_BIND = "ha/{gateway_id}/device/sub/bind"
 TOPIC_SUBDEVICE_BIND_RESPONSE = "ha/{gateway_id}/device/sub/bind_response"
 TOPIC_SUBDEVICE_DELETE = "ha/{gateway_id}/device/sub/delete"
+TOPIC_SUBDEVICE_DELETE_RESPONSE = "ha/{gateway_id}/device/sub/delete_response"
 TOPIC_TOPO_CHANGE = "ha/{gateway_id}/device/topo/change"
 TOPIC_TOPO_GET = "ha/{gateway_id}/device/topo/get"
 TOPIC_TOPO_GET_RESPONSE = "ha/{gateway_id}/device/topo/get_response"
 TOPIC_HA_DEVICES = "ha/{gateway_id}/device/list/found"
 TOPIC_SUBDEVICE_TO_BIND = "ha/{gateway_id}/device/topo/add/notify"
+TOPIC_SUBDEVICE_TO_BIND_RESPONSE = "ha/{gateway_id}/device/topo/add/notify_response"
 TOPIC_DEVICE_UNBIND_NOTICE = "ha/{gateway_id}/device/unbind/notice"
+TOPIC_SUBDEVICE_LOGIN = "ha/{gateway_id}/device/sub/login"
+TOPIC_SUBDEVICE_LOGOUT = "ha/{gateway_id}/device/sub/logout"
 
 GATEWAY_SUBSCRIBE_TOPICS = (
     "thing/property/set",
@@ -127,3 +134,9 @@ GATEWAY_SUBSCRIBE_TOPICS = (
 )
 
 DEFAULT_SUB_DEVICE_LIMIT = 30
+
+# 拓扑分页与会话管理（P1 健壮性）
+TOPO_GET_PAGE_SIZE = 100
+TOPO_SYNC_SESSION_TIMEOUT = 120  # 秒
+PENDING_REQUEST_TIMEOUT = 30     # 秒，bind/delete 响应等待超时
+PENDING_REQUEST_MAX_RETRY = 3    # 最大重发次数

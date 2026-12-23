@@ -17,6 +17,9 @@ from .const import (
     API_CREATE_GATEWAY,
     API_DELETE_INTEGRATION,
     API_GATEWAY_STATUS,
+    API_REPORT_LOW_CONFIDENCE,
+    API_RULES_BUNDLE,
+    API_RULES_VERSION,
     API_SYNC_DEVICES,
     API_VERIFY_KEY,
     DEFAULT_BASE_URL,
@@ -103,4 +106,18 @@ class HeimanApiClient:
     async def delete_integration(self) -> bool:
         """删除集成及关联网关、设备映射。"""
         await self._request("DELETE", API_DELETE_INTEGRATION)
+        return True
+
+    async def get_rules_version(self) -> int:
+        """查询云端规则版本。"""
+        result = await self._request("GET", API_RULES_VERSION)
+        return int(result.get("ruleVersion") or 0)
+
+    async def get_rules_bundle(self) -> dict[str, Any]:
+        """拉取云端规则包。"""
+        return await self._request("GET", API_RULES_BUNDLE)
+
+    async def report_low_confidence(self, gateway_id: str, profiles: list[dict[str, Any]]) -> bool:
+        """上报低置信度设备画像。"""
+        await self._post(API_REPORT_LOW_CONFIDENCE, {"gatewayId": gateway_id, "profiles": profiles})
         return True

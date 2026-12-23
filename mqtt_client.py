@@ -29,7 +29,10 @@ from .const import (
     TOPIC_SUBDEVICE_BIND,
     TOPIC_SUBDEVICE_BIND_RESPONSE,
     TOPIC_SUBDEVICE_DELETE,
+    TOPIC_SUBDEVICE_LOGIN,
+    TOPIC_SUBDEVICE_LOGOUT,
     TOPIC_SUBDEVICE_TO_BIND,
+    TOPIC_SUBDEVICE_TO_BIND_RESPONSE,
     TOPIC_TOPO_CHANGE,
     TOPIC_TOPO_GET,
     TOPIC_TOPO_GET_RESPONSE,
@@ -220,21 +223,76 @@ class HeimanMqttClient:
         topic = TOPIC_HA_DEVICES.format(gateway_id=self.gateway_id)
         return self._publish(topic, {"msgId": msg_id, "devices": devices})
 
-    def publish_subdevice_bind(self, children: list[dict[str, Any]], msg_id: str = "") -> bool:
+    def publish_subdevice_bind(self, children: list[dict[str, Any]], msg_id: str = "") -> str:
+        """发布子设备绑定请求，返回 msgId 供响应对账与失败重发。"""
+        msg_id = msg_id or self._new_msg_id()
         topic = TOPIC_SUBDEVICE_BIND.format(gateway_id=self.gateway_id)
-        return self._publish(topic, {"msgId": msg_id, "children": children})
+        self._publish(topic, {"msgId": msg_id, "children": children})
+        self._pending_requests[msg_id] = {"kind": "bind", "payload": {"msgId": msg_id, "children": children}, "topic": topic, "retry": 0}
+        return msg_id
 
-    def publish_subdevice_delete(self, child_device_ids: list[str], msg_id: str = "") -> bool:
+    def publish_subdevice_delete(self, child_device_ids: list[str], msg_id: str = "") -> str:
+        """发布子设备删除请求，返回 msgId。"""
+        msg_id = msg_id or self._new_msg_id()
         topic = TOPIC_SUBDEVICE_DELETE.format(gateway_id=self.gateway_id)
-        return self._publish(topic, {"msgId": msg_id, "childDeviceIds": child_device_ids})
+        payload = {"msgId": msg_id, "childDeviceIds": child_device_ids}
+        self._publish(topic, payload)
+        self._pending_requests[msg_id] = {"kind": "delete", "payload": payload, "topic": topic, "retry": 0}
+        return msg_id
 
-    def publish_topo_get(self, msg_id: str = "") -> bool:
+    def publish_subdevice_login(self, child_device_ids: list[str]) -> bool:
+        """上报子设备上线。"""
+        if not child_device_ids:
+            return False
+        topic = TOPIC_SUBDEVICE_LOGIN.format(gateway_id=self.gateway_id)
+        return self._publish(topic, {"childDeviceIds": child_device_ids})
+
+    def publish_subdevice_logout(self, child_device_ids: list[str]) -> bool:
+        """上报子设备离线。"""
+        if not child_device_ids:
+            return False
+        topic = TOPIC_SUBDEVICE_LOGOUT.format(gateway_id=self.gateway_id)
+        return self._publish(topic, {"childDeviceIds": child_device_ids})
+
+    def publish_topo_get(self, msg_id: str = "", start_id: int = 0, page_size: int = 100) -> str:
+        """分页请求云端拓扑，返回 msgId。"""
+        msg_id = msg_id or self._new_msg_id()
         topic = TOPIC_TOPO_GET.format(gateway_id=self.gateway_id)
-        return self._publish(topic, {"msgId": msg_id})
+        self._publish(topic, {"msgId": msg_id, "startId": start_id, "pageSize": page_size})
+        return msg_id
 
     def publish_topo_add_notify_response(self, msg_id: str, code: int = 0) -> bool:
-        topic = TOPIC_SUBDEVICE_TO_BIND.format(gateway_id=self.gateway_id) + "_response"
+        topic = TOPIC_SUBDEVICE_TO_BIND_RESPONSE.format(gateway_id=self.gateway_id)
         return self._publish(topic, {"msgId": msg_id, "code": code})
+
+    def pop_pending_request(self, msg_id: str) -> dict[str, Any] | None:
+        """响应到达后消费 pending 请求。"""
+        return self._pending_requests.pop(msg_id, None)
+
+    def republish_pending(self, msg_id: str, max_retry: int = 3) -> bool:
+        """对未收到响应的请求重发一次，超过上限则丢弃。"""
+        req = self._pending_requests.get(msg_id)
+        if not req or req["retry"] >= max_retry:
+            self._pending_requests.pop(msg_id, None)
+            return False
+        req["retry"] += 1
+        return self._publish(req["topic"], req["payload"])
+
+    def has_pending_requests(self) -> bool:
+        return bool(self._pending_requests)
+
+    def retry_all_pending(self, max_retry: int = 3) -> int:
+        """重连后重发所有未确认的绑定/删除请求。"""
+        count = 0
+        for msg_id in list(self._pending_requests.keys()):
+            if self.republish_pending(msg_id, max_retry):
+                count += 1
+        return count
+
+    @staticmethod
+    def _new_msg_id() -> str:
+        import uuid
+        return uuid.uuid4().hex
 
     def disconnect(self) -> None:
         if self._client:
