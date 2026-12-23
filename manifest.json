@@ -1,0 +1,13 @@
+{
+  "domain": "heiman_ha_bridge",
+  "name": "Heiman HA Bridge",
+  "codeowners": ["@heiman"],
+  "config_flow": true,
+  "dependencies": [],
+  "documentation": "https://support.heimanhome.com/faq/?type=detail&id=1",
+  "integration_type": "hub",
+  "iot_class": "cloud_push",
+  "issue_tracker": "https://support.heimanhome.com",
+  "requirements": ["paho-mqtt==2.1.0"],
+  "version": "1.1.0"
+}

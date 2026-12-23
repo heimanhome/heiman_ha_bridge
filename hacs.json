@@ -1,0 +1,5 @@
+{
+  "name": "Heiman HA Bridge",
+  "render_readme": true,
+  "homeassistant": "2024.1.0"
+}

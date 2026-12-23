@@ -1,0 +1,62 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connect to Heiman Home",
+        "description": "Enter the API Key generated from the Heiman developer platform. It starts with sk-.",
+        "data": {
+          "api_key": "API Key"
+        }
+      },
+      "scan": {
+        "title": "Scan the QR code in the App",
+        "description": "Open Heiman Home or Smart Life Hub, tap Home Assistant > Scan to add, and scan the QR code below. After scanning, return here and click Submit. Do not close this page. Gateway: {gateway_id}, Region: {region}",
+        "data": {
+          "qr_code": "Binding QR code"
+        }
+      }
+    },
+    "error": {
+      "invalid_api_key_format": "API Key must start with sk-",
+      "cannot_connect": "Cannot connect to Heiman cloud. Check the API Key and network.",
+      "waiting_for_app_scan": "Waiting for the App to scan the QR code. Do not close this page."
+    },
+    "abort": {
+      "already_configured": "This gateway is already configured.",
+      "reconfigure_successful": "Gateway updated successfully."
+    }
+  },
+  "options": {
+    "step": {
+      "manage_gateway": {
+        "title": "Manage Heiman HA Bridge",
+        "description": "Gateway: {gateway_id}, Region: {region}. Choose an action.",
+        "data": {
+          "action": "Action"
+        }
+      },
+      "gateway_details": {
+        "title": "Rebind gateway",
+        "description": "Enter a new API Key to create a new virtual gateway.",
+        "data": {
+          "api_key": "API Key"
+        }
+      },
+      "scan": {
+        "title": "Scan the QR code in the App",
+        "description": "Scan the QR code below in the App, then return here and click Submit. Gateway: {gateway_id}, Region: {region}",
+        "data": {
+          "qr_code": "Binding QR code"
+        }
+      }
+    },
+    "error": {
+      "invalid_api_key_format": "API Key must start with sk-",
+      "cannot_connect": "Cannot connect to Heiman cloud.",
+      "waiting_for_app_scan": "Waiting for the App to scan the QR code."
+    },
+    "abort": {
+      "reconfigure_successful": "Gateway updated successfully."
+    }
+  }
+}
